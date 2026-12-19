@@ -205,12 +205,12 @@ input[type=number]{width:78px}
 </section>
 <section class="panel sched">
   <div class="pray">
-    <div class="fhead2"><label class="ph"><input type="checkbox" id="schOn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 01-5 5H10a5 5 0 01-5-5zM16 10h2a2 2 0 010 4h-2M8 3v2M12 3v2"/></svg><b>Pengingat waktu istirahat selanjutnya &ndash; Stop bekerja</b> <span class="sub">(opsional)</span></label><button class="pm" id="schFold" type="button" aria-expanded="false" aria-label="Buka atau tutup bagian ini">+</button></div>
+    <div class="fhead2"><label class="ph"><input type="checkbox" id="schOn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 01-5 5H10a5 5 0 01-5-5zM16 10h2a2 2 0 010 4h-2M8 3v2M12 3v2"/></svg><b>Pengingat waktu istirahat selanjutnya</b> <span class="sub">(opsional)</span></label><button class="pm" id="schFold" type="button" aria-expanded="false" aria-label="Buka atau tutup bagian ini">+</button></div>
     <div id="schBox" hidden>
       <div id="schRows"></div>
       <div class="row"><label><input type="checkbox" id="schWd"> Hanya hari kerja (Senin–Jumat)</label></div>
-      <div class="row"><label><input type="checkbox" id="schHalt"> Hentikan timer otomatis saat Stop Bekerja</label></div>
-      <small>Hilangkan centang pada baris yang tidak ingin dipakai. Saat waktunya tiba, pop-up mengingatkan kamu untuk menyimpan pekerjaan, menutup komputer, dan beristirahat. Memakai jam perangkat.</small>
+      <div class="row"><label><input type="checkbox" id="schHalt"> Hentikan timer otomatis saat waktu istirahat tiba</label></div>
+      <small>Saat waktunya tiba, pop-up mengingatkan kamu untuk menyimpan pekerjaan, menutup komputer, dan beristirahat. Memakai jam perangkat.</small>
     </div>
   </div>
 </section>
@@ -337,8 +337,9 @@ if(saved.tips&&saved.tips.length)TIPS=saved.tips;
 let wt=Object.assign({ml:250,day:2},saved.wt||{}),prof=Object.assign({name:'',photo:''},saved.prof||{});
 let schOpen=saved.schOpen===true,prOpen=saved.prOpen===true,ergoSet=!!saved.ergoSet,sch=Object.assign({on:false,wd:true,halt:true},saved.sch||{});
 const schMig=!(saved.sch&&saved.sch.v);sch.v=2;
-sch.items=((saved.sch&&saved.sch.items)||null)||[{id:'rehat',name:'Jeda Istirahat / Coffee Time',time:'12:00',lead:5,on:false},{id:'stop',name:'Stop bekerja',time:'16:30',lead:10,on:false}];
-sch.items.forEach(it=>{if(it.id==='rehat')it.name='Jeda Istirahat / Coffee Time';if(schMig)it.on=true});
+sch.items=((saved.sch&&saved.sch.items)||[]).filter(it=>it.id==='rehat');
+if(!sch.items.length)sch.items=[{id:'rehat',name:'Jeda Istirahat / Coffee Time / Pulang Kantor',time:'12:00',lead:5,on:true}];
+sch.items.forEach(it=>{it.name='Jeda Istirahat / Coffee Time / Pulang Kantor';if(schMig)it.on=true});
 function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,sound,mode,dur,loop,autoPip,sb,sbu,pr,pf,ergoOpen,ergoSet,wt,prof,schOpen,prOpen,tips:TIPS,cards:cards.map(c=>({t:c.t,items:c.items,open:c.open})),sch,list:R.map(r=>({id:r.id,name:r.name,c:r.c,iv:r.iv,u:r.u,br:r.br,on:r.on,title:r.title,say:r.say,steps:r.steps,h:r.h,art:r.art,custom:r.custom}))}))}catch(e){}}
 
 let ac;
@@ -428,9 +429,9 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e}
 window.addEventListener('appinstalled',()=>{$('installBtn').hidden=true;deferred=null;$('instBox').hidden=true});
 const ymdL=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const schAt=(it,now)=>{const[h,m]=it.time.split(':').map(Number),d=new Date(now);d.setHours(h||0,m||0,0,0);return d.getTime()};
-function schReminder(it,at,test){const stop=it.id==='stop';return{id:it.id,prayer:true,stopWork:stop&&!test,c:stop?'#ea580c':'#d97706',at,br:0,
+function schReminder(it,at,test){const stop=true;return{id:it.id,prayer:true,stopWork:stop&&!test,c:stop?'#ea580c':'#d97706',at,br:0,
  title:(at>Date.now()?'Sebentar lagi ':'Waktunya ')+it.name.toLowerCase()+' · '+it.time,
- say:[stop?'Kerja hari ini cukup. Simpan pekerjaan, tutup komputer, dan istirahatlah.':'Saatnya rehat. Siap-siap tutup komputer, lepaskan mata dari layar dan isi tenaga.'],
+ say:['Saatnya rehat atau pulang. Simpan pekerjaan, tutup komputer, dan istirahatlah.'],
  steps:stop?['Simpan pekerjaan dan tutup aplikasi','Matikan atau kunci komputer','Rapikan meja, lalu istirahat atau pulang dengan selamat']:['Simpan pekerjaanmu','Jauhi layar, makan atau minum','Jalan sebentar'],
  h:stop?'Istirahat cukup menjaga kesehatan dan keselamatan perjalanan pulang.':'Jeda makan dan istirahat membantu fokus sore hari.'}}
 function tickSched(now){
@@ -517,8 +518,8 @@ function closePop(how){
 
 const shortCd=ms=>{const t=Math.ceil(ms/1000),h=t/3600|0,m=(t/60|0)%60;return h?h+'j'+String(m).padStart(2,'0')+'m':m+'m'+String(t%60).padStart(2,'0')+'d'};
 function nextWork(){if(!sch.on)return null;const now=Date.now(),d=new Date(now).getDay();if(sch.wd&&(d===0||d===6))return null;
- const L={rehat:'Coffee Time',stop:'Stop bekerja'},c=sch.items.filter(it=>it.on).map(it=>({it,at:schAt(it,now)})).filter(x=>x.at>now).sort((a,b)=>a.at-b.at)[0];
- return c?{lab:L[c.it.id]||c.it.name,val:c.it.time+' \u00B7 '+shortCd(c.at-now),col:'#fdba74'}:null}
+ const c=sch.items.filter(it=>it.on).map(it=>({it,at:schAt(it,now)})).filter(x=>x.at>now).sort((a,b)=>a.at-b.at)[0];
+ return c?{lab:'Istirahat selanjutnya',val:c.it.time+' \u00B7 '+shortCd(c.at-now),col:'#fdba74'}:null}
 function nextPray(){if(!pr.on)return null;const now=Date.now(),e=prEvents(now).find(e=>e.at>now);return e?{lab:'Sholat '+PN[e.i],val:fmtT(e.at)+' \u00B7 '+shortCd(e.at-now),col:'#86efac'}:null}
 function pipAva(){if(!pipAva.i||pipAva.s!==prof.photo){pipAva.s=prof.photo;pipAva.i=new Image();pipAva.i.onload=()=>pipPaint();pipAva.i.src=prof.photo}return pipAva.i}
 let pipImg=null,pipArt={k:'',img:null};
@@ -602,10 +603,18 @@ button:hover{filter:brightness(1.2)}#go{background:#ffd21f;color:#3a2700}#cl:hov
 #brk{background:#fff;color:#0b1f3a}#art{flex:none;border-radius:10px;padding:2px 6px;height:48px}#art svg{height:44px}#av{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .bt{flex:1;min-width:140px}.bt h1{margin:0;font-size:16px}.bt p{margin:2px 0 0;font-size:12px;color:#475569}#n{font:800 26px/1 "Segoe UI",sans-serif;white-space:nowrap}
 #ok{background:#f5bd00;color:#0b1f3a}#ok:disabled{opacity:.45}#no{background:#e6eefb;color:#0b1f3a}
-.mini #lg,.mini #info,.mini #rs{display:none}.mini #c{font-size:28px}.mini #run{flex-wrap:nowrap;gap:8px}
+.big #run{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2vh}.big #lg{height:14vh}.big #c{font-size:min(24vw,34vh)}.big #info{justify-content:center;gap:2vw}.big .chip{border:0;padding:0;align-items:center}.big .chip small{font-size:2.6vh}.big .chip b{font-size:5vh}.big #ctl{margin:2vh 0 0;justify-content:center}.big button{font-size:2.6vh;padding:1.2vh 2.4vw}.big #brk{flex-direction:column;justify-content:center;text-align:center;gap:2vh}.big .bt{flex:none}.big .bt h1{font-size:6vh}.big .bt p{font-size:3vh}.big #n{font-size:14vh}.big #art{height:auto}.big #art svg{height:22vh}.big #av{width:10vh;height:10vh}
+.mini #lg,.mini #info,.mini #rs,.mini #fs{display:none}.mini #c{font-size:28px}.mini #run{flex-wrap:nowrap;gap:8px}
 [hidden]{display:none!important}`;
+let pipBig=false;
+async function docBig(){
+ if(!pip)return;const w=pip,d=w.document;pipBig=!pipBig;d.body.classList.toggle('big',pipBig);
+ if(pipBig){pipMini=false;d.body.classList.remove('mini');let ok=false;try{await d.documentElement.requestFullscreen();ok=true}catch(e){}
+  if(!ok){try{w.resizeTo(screen.availWidth,screen.availHeight);w.moveTo(0,0)}catch(e){}}}
+ else{try{if(d.fullscreenElement)await d.exitFullscreen()}catch(e){}try{w.resizeTo(720,84)}catch(e){}}
+}
 function docApply(){
- if(!pip)return;pip.document.body.classList.toggle('mini',pipMini);
+ if(!pip)return;if(pipBig&&pipMini)docBig();pip.document.body.classList.toggle('mini',pipMini);
  const m=pip.document.getElementById('mn');if(m){m.textContent=pipMini?'+':'\u2013';m.title=pipMini?'Perbesar':'Perkecil'}
  try{pip.resizeTo(pipMini?250:720,pipMini?70:84)}catch(e){}
 }
@@ -632,15 +641,17 @@ async function openPip(){
   try{
    const w=await documentPictureInPicture.requestWindow({width:720,height:84,disallowReturnToOpener:true});
    w.document.head.innerHTML='<title>FMC ErgoTime</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+PIPCSS+'</style>';
-   w.document.body.innerHTML='<div id="run"><img id="lg" alt="Logo FMC" src="'+$('logo').src+'"><div id="c"></div><div id="info"><div class="chip" id="chN"><small>Jam</small><b id="nw"></b></div><div class="chip" id="chP" hidden><small></small><b></b></div><div class="chip" id="chW" hidden><small></small><b></b></div></div><div id="ctl"><button id="go" title="Jeda atau lanjutkan"></button><button id="rs" title="Hentikan dan reset timer">Stop</button><button id="mn" title="Perkecil">\u2013</button><button id="cl" title="Tutup jendela">\u00D7</button></div></div><div id="brk" hidden><img id="av" alt="" hidden><div id="art"></div><div class="bt"><h1 id="t"></h1><p id="s"></p></div><div id="n"></div><button id="ok"></button><button id="no"></button></div>';
+   w.document.body.innerHTML='<div id="run"><img id="lg" alt="Logo FMC" src="'+$('logo').src+'"><div id="c"></div><div id="info"><div class="chip" id="chN"><small>Jam</small><b id="nw"></b></div><div class="chip" id="chP" hidden><small></small><b></b></div><div class="chip" id="chW" hidden><small></small><b></b></div></div><div id="ctl"><button id="go" title="Jeda atau lanjutkan"></button><button id="rs" title="Hentikan dan reset timer">Stop</button><button id="fs" title="Layar penuh">\u26F6</button><button id="mn" title="Perkecil">\u2013</button><button id="cl" title="Tutup jendela">\u00D7</button></div></div><div id="brk" hidden><img id="av" alt="" hidden><div id="art"></div><div class="bt"><h1 id="t"></h1><p id="s"></p></div><div id="n"></div><button id="ok"></button><button id="no"></button></div>';
    const E=i=>w.document.getElementById(i);
    E('go').onclick=()=>$('startBtn').click();
    E('rs').onclick=()=>{if(active)closePop('skip');$('resetBtn').click()};
+   E('fs').onclick=docBig;
    E('mn').onclick=()=>{pipMini=!pipMini;docApply()};
+   w.document.addEventListener('fullscreenchange',()=>{if(!w.document.fullscreenElement&&pipBig){pipBig=false;w.document.body.classList.remove('big');try{w.resizeTo(720,84)}catch(e){}}});
    E('cl').onclick=()=>w.close();
    E('ok').onclick=()=>closePop('done');
    E('no').onclick=()=>closePop('skip');
-   w.addEventListener('pagehide',()=>{pip=null});
+   w.addEventListener('pagehide',()=>{pip=null;pipBig=false});
    pip=w;pipMini=false;pipNote('');docPaint();return;
   }catch(e){}
  }
