@@ -328,7 +328,7 @@ const I_={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const mk=d=>({...d,acc:0,need:0,on:d.on!==false});
 const R=(saved.list&&saved.list.length)?saved.list.map(x=>mk({art:x.id,...x})):DEF.map(d=>{const s=(saved.rems||{})[d.id]||{};return mk({...d,iv:s.iv||d.iv,u:s.u||d.u,br:s.br||d.br,on:s.on!==false})});
 let sound=saved.sound!==false,mode=saved.mode||'timer',dur=saved.dur||[0,25,0];
-let loop=saved.loop!==false,autoPip=saved.autoPip!==false,sb=saved.sb||5,sbu=saved.sbu||60,cycle=1,vid=null,cv=null;
+let loop=saved.loop!==false,autoPip=saved.autoPip!==false,sb=saved.sb||5,sbu=saved.sbu||60,cycle=1,pip=null,vid=null,cv=null;
 let pr=Object.assign({on:false,city:'Balikpapan',lat:-1.2379,lon:116.8529,tz:8,lead:10,ps:[1,1,1,1,1]},saved.pr||{}),pf=saved.pf||{},lastNext='',ergoOpen=saved.ergoOpen===true,pipMini=false,deferred=null;
 const CI=['<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5 1 5-1M9 21l3-7 3 7"/></svg>','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>'];
 const CARDS0=[{t:'Postur di meja',items:['Bagian atas layar sejajar mata, jarak sekitar satu lengan.','Punggung tersangga, bahu rileks.','Siku sekitar 90\u00B0, pergelangan lurus.','Telapak kaki menapak rata.']},{t:'Keselamatan kantor',items:['Rapikan kabel agar tidak membuat tersandung.','Jauhkan minuman dari stop kontak dan perangkat.','Kenali jalur evakuasi, APAR, dan titik kumpul.','Laporkan unsafe act dan unsafe condition.']},{t:'Kapan harus lapor',items:['Nyeri, kesemutan, atau kebas yang menetap.','Sakit kepala atau mata lelah berulang.','Pusing saat berdiri.','Hubungi klinik atau tim kesehatan perusahaan.']}];
@@ -524,8 +524,10 @@ function pipAva(){if(!pipAva.i||pipAva.s!==prof.photo){pipAva.s=prof.photo;pipAv
 let pipImg=null,pipArt={k:'',img:null};
 function pipLogo(){if(!pipImg){pipImg=new Image();pipImg.onload=()=>pipPaint();pipImg.src=$('logo').src}return pipImg}
 function pipActive(){return !!(vid&&document.pictureInPictureElement===vid)}
-function pipApply(){if(!cv)return;const mini=pipMini&&!active;cv.width=mini?560:1200;cv.height=130;pipPaint(true)}
-function pipPaint(force){
+function pipApply(){pip?docApply():cvApply()}
+function cvApply(){if(!cv)return;const mini=pipMini&&!active;cv.width=mini?560:1200;cv.height=130;pipPaint(true)}
+function pipPaint(force){if(pip)docPaint();cvPaint(force)}
+function cvPaint(force){
  if(!cv||(!force&&!pipActive()))return;
  const clock=$('clock').textContent,label=$('status').textContent,left=active?$('pC').textContent:'';
  if(active&&pipMini){pipMini=false;cv.width=1200;cv.height=130}
@@ -575,7 +577,7 @@ function pipKeys(){
  set('nexttrack',()=>{if(!active){pipMini=!pipMini;pipApply()}});
  try{ms.metadata=new MediaMetadata({title:'FMC ErgoTime',artist:'Pengingat ergonomi'})}catch(e){}
 }
-async function openPip(){
+async function openVidPip(){
  if(pipActive())return;
  if(!document.pictureInPictureEnabled||!HTMLVideoElement.prototype.requestPictureInPicture){pipNote('Browser ini belum mendukung jendela mengambang. Gunakan Chrome atau Edge.');return}
  try{
@@ -588,6 +590,61 @@ async function openPip(){
   pipKeys();
   await vid.requestPictureInPicture();pipNote('');pipPaint(true);
  }catch(e){pipNote('Jendela mengambang tidak diizinkan di tampilan ini. Buka halaman ini langsung di Chrome atau Edge (alamat https).')}
+}
+
+const PIPCSS=`*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:linear-gradient(90deg,#1d3f9e,#0a1a3f);color:#eef4ff;font:13px/1.25 "Segoe UI",system-ui,sans-serif}
+#run,#brk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 10px;min-height:100vh}
+#lg{height:40px;width:auto}#c{font:800 34px/1 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}#c.paused{color:#ffd21f}
+#info{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.chip{display:flex;flex-direction:column;border-left:2px solid rgba(255,255,255,.25);padding-left:10px}
+.chip small{font-size:11px;color:#a9bde6}.chip b{font-size:15px;white-space:nowrap}#chP b{color:#86efac}#chW b{color:#fdba74}
+#ctl{display:flex;gap:6px;margin-left:auto}button{cursor:pointer;border:0;border-radius:999px;padding:7px 13px;font-weight:700;font-size:12px;white-space:nowrap;background:#2a4a96;color:#fff}
+button:hover{filter:brightness(1.2)}#go{background:#ffd21f;color:#3a2700}#cl:hover{background:#e5383f}
+#brk{background:#fff;color:#0b1f3a}#art{flex:none;border-radius:10px;padding:2px 6px;height:48px}#art svg{height:44px}#av{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.bt{flex:1;min-width:140px}.bt h1{margin:0;font-size:16px}.bt p{margin:2px 0 0;font-size:12px;color:#475569}#n{font:800 26px/1 "Segoe UI",sans-serif;white-space:nowrap}
+#ok{background:#f5bd00;color:#0b1f3a}#ok:disabled{opacity:.45}#no{background:#e6eefb;color:#0b1f3a}
+.mini #lg,.mini #info,.mini #rs{display:none}.mini #c{font-size:28px}.mini #run{flex-wrap:nowrap;gap:8px}
+[hidden]{display:none!important}`;
+function docApply(){
+ if(!pip)return;pip.document.body.classList.toggle('mini',pipMini);
+ const m=pip.document.getElementById('mn');if(m){m.textContent=pipMini?'+':'\u2013';m.title=pipMini?'Perbesar':'Perkecil'}
+ try{pip.resizeTo(pipMini?250:720,pipMini?70:84)}catch(e){}
+}
+function docPaint(){
+ const d=pip.document,q=i=>d.getElementById(i);if(!q('run'))return;
+ if(active&&pipMini){pipMini=false;docApply()}
+ q('run').hidden=!!active;q('brk').hidden=!active;
+ q('c').textContent=$('clock').textContent;q('c').className=(running||!elapsed)?'':'paused';
+ const n=new Date();q('nw').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+ const chip=(id,o)=>{const e=q(id);e.hidden=!o;if(o){e.firstChild.textContent=o.lab;e.lastChild.textContent=o.val}};
+ chip('chP',nextPray());chip('chW',nextWork());
+ const g=$('startBtn').textContent.trim();q('go').textContent=g;
+ if(active){
+  if(q('art').dataset.k!==active.title){q('art').dataset.k=active.title;q('art').innerHTML=active.art;q('art').style.background=active.color}
+  q('av').hidden=!prof.photo;if(prof.photo&&q('av').src!==prof.photo)q('av').src=prof.photo;
+  q('t').textContent=active.title;q('s').textContent=active.say;q('n').textContent=$('pC').textContent;
+  q('ok').textContent=active.done;q('ok').disabled=$('pDone').disabled;
+  q('no').hidden=$('pSkip').hidden;q('no').textContent=$('pSkip').textContent;
+ }else q('art').dataset.k='';
+}
+async function openPip(){
+ if(pip||pipActive())return;
+ if(window.documentPictureInPicture){
+  try{
+   const w=await documentPictureInPicture.requestWindow({width:720,height:84,disallowReturnToOpener:true});
+   w.document.head.innerHTML='<title>FMC ErgoTime</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+PIPCSS+'</style>';
+   w.document.body.innerHTML='<div id="run"><img id="lg" alt="Logo FMC" src="'+$('logo').src+'"><div id="c"></div><div id="info"><div class="chip" id="chN"><small>Jam</small><b id="nw"></b></div><div class="chip" id="chP" hidden><small></small><b></b></div><div class="chip" id="chW" hidden><small></small><b></b></div></div><div id="ctl"><button id="go" title="Jeda atau lanjutkan"></button><button id="rs" title="Hentikan dan reset timer">Stop</button><button id="mn" title="Perkecil">\u2013</button><button id="cl" title="Tutup jendela">\u00D7</button></div></div><div id="brk" hidden><img id="av" alt="" hidden><div id="art"></div><div class="bt"><h1 id="t"></h1><p id="s"></p></div><div id="n"></div><button id="ok"></button><button id="no"></button></div>';
+   const E=i=>w.document.getElementById(i);
+   E('go').onclick=()=>$('startBtn').click();
+   E('rs').onclick=()=>{if(active)closePop('skip');$('resetBtn').click()};
+   E('mn').onclick=()=>{pipMini=!pipMini;docApply()};
+   E('cl').onclick=()=>w.close();
+   E('ok').onclick=()=>closePop('done');
+   E('no').onclick=()=>closePop('skip');
+   w.addEventListener('pagehide',()=>{pip=null});
+   pip=w;pipMini=false;pipNote('');docPaint();return;
+  }catch(e){}
+ }
+ return openVidPip();
 }
 function confetti(){for(let i=0;i<46;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=['#ffd21f','#e5383f','#2f7df0','#4ade80'][i%4];c.style.animationDelay=Math.random()*.5+'s';document.body.append(c);setTimeout(()=>c.remove(),2700)}}
 
