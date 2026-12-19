@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>FMC ErgoTime</title>
-<meta name="claude:search" content="Aplikasi web (PWA) timer dan stopwatch kerja, plus pengingat waktu sholat opsional, dengan pengingat ergonomi: minum, berdiri, bergerak, dan istirahat mata. Pop-up maskot lucu muncul sesuai interval yang diatur, disertai pesan kesehatan dan keselamatan kerja.">
+<meta name="claude:search" content="Aplikasi web (PWA) timer dan stopwatch kerja, rencana istirahat dan stop bekerja opsional, plus pengingat waktu sholat opsional, dengan pengingat ergonomi: minum, berdiri, bergerak, dan istirahat mata. Pop-up maskot lucu muncul sesuai interval yang diatur, disertai pesan kesehatan dan keselamatan kerja.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06132b">
+<meta name="theme-color" content="#e0f2fe">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#06132b;--panel:#0d2147;--line:#23407a;--ink:#eef4ff;--mut:#9fb4da;--blue:#2f7df0;--gold:#ffd21f;--red:#e5383f;color-scheme:dark}
+:root{--bg:#eef2ff;--panel:#fff;--line:#c7d2fe;--ink:#1e293b;--mut:#52627a;--blue:#2f7df0;--gold:#c2410c;--red:#e5383f;color-scheme:light}
+#ov{--ink:#eef4ff;--mut:#9fb4da;--gold:#ffd21f;--line:#23407a;color-scheme:dark;color:#eef4ff}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(1100px 600px at 15% -10%,#123a80 0%,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 'Source Sans 3','Segoe UI',system-ui,sans-serif;min-height:100vh}
 h1,h2,h3,.h,button{font-family:Montserrat,'Segoe UI',system-ui,sans-serif}
@@ -30,18 +31,63 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .fold[aria-expanded=false]{padding-bottom:0}
 #ergoBody[hidden]{display:none}
 .rem{border-top-color:rgba(255,255,255,.14)}
+
+body{background:radial-gradient(900px 520px at 8% -8%,rgba(59,91,255,.55),transparent 62%),radial-gradient(800px 520px at 100% 0%,rgba(168,85,247,.38),transparent 60%),radial-gradient(900px 560px at 50% 115%,rgba(13,148,136,.40),transparent 60%),#06132b;background-attachment:fixed}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#3a63b8,#1d3f84);border:1px solid #5b86d8;box-shadow:0 4px 0 #0b1d47,0 8px 14px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+button:hover{filter:brightness(1.12)}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0b1d47,0 2px 6px rgba(0,0,0,.3)}
+.gold{background:linear-gradient(180deg,#ffe36b,#f5b800);border-color:#fff0a0;color:#3a2700;box-shadow:0 4px 0 #a87800,0 8px 14px rgba(0,0,0,.35)}
+.gold:active:not(:disabled){box-shadow:0 1px 0 #a87800}
+.tabs button,.fold{box-shadow:none;background:none;border:0}.tabs button:active,.fold:active{transform:none;box-shadow:none}
+.tabs button[aria-pressed=true]{background:linear-gradient(180deg,#5c9bff,#2f6fe0);box-shadow:0 3px 0 #1a459c}
+.fold{border-radius:10px}.fold .ft{display:flex;align-items:center;gap:8px}
+button.mini{padding:3px 10px;font-size:11px;box-shadow:0 2px 0 #0b1d47;margin:3px 2px 0}.mini:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.pop .ctl button,.pop .ctl .gold{box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.panel.timer{background:radial-gradient(360px 240px at 85% 0%,rgba(255,94,168,.30),transparent 70%),linear-gradient(160deg,#2a3ba8 0%,#4a2b9c 55%,#17317a 100%);border-color:#6f62dd}
+.panel.sched{background:radial-gradient(360px 220px at 100% 0%,rgba(253,224,71,.28),transparent 70%),linear-gradient(160deg,#b45309 0%,#c2410c 50%,#9d174d 100%);border-color:#f59e0b}
+.panel.sched h2{display:flex;align-items:center;gap:8px;color:#fff5cc}
+.panel.sched .sub{color:#ffe7c2}.sched .row,.sched small{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;color:#ffe7c2;font-size:13px}.sched small{display:block}
+.sched .srow{padding:8px 0;border-top:1px solid rgba(255,255,255,.2)}.sched .srow:first-of-type{border-top:0}.sched .srow b{color:#fff}
+.sched input[type=time],.sched input[type=number]{background:rgba(6,19,43,.55);border-color:rgba(255,255,255,.3);padding:4px 7px;font-size:13px}.sched input[type=number]{width:64px}
+.sched input[type=checkbox]{width:17px;height:17px;vertical-align:-3px;margin-right:6px;accent-color:#ffd21f}
+.ph{display:flex;align-items:center;gap:8px}
+.guide{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;padding:10px 14px;border-radius:14px;color:#fff;background:linear-gradient(90deg,#f59e0b,#ef4444 60%,#db2777);box-shadow:0 5px 0 rgba(0,0,0,.22);font-size:14px}
+.guide[hidden]{display:none}.guide>span:first-child{display:flex;gap:8px;align-items:center;flex:1;min-width:220px}.guide .gb{display:flex;gap:8px}
+#ergoBody.pulse{animation:pulse 1s 2}@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,210,31,.55);border-radius:14px}}
+#addRem{margin-top:12px}
+.ed{margin-top:12px;padding:12px;border-radius:14px;background:rgba(6,19,43,.45);border:1px solid rgba(255,255,255,.18)}
+.ed .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;color:#cfe0ff;font-size:13px}
+.ed input,.ed select{padding:5px 8px;font-size:13px}
+.right button{padding:4px 12px;font-size:12px}
+.stats{gap:12px}
+.stat{display:flex;align-items:center;gap:12px;border:0;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28),0 12px 20px rgba(0,0,0,.25);font-size:13px}
+.stat .ic{width:30px;height:30px;stroke-width:1.8;padding:5px;border-radius:12px;background:rgba(255,255,255,.2)}
+.stat strong{color:#fff;font-size:26px;line-height:1.1}
+.stat.s1{background:linear-gradient(135deg,#0ea5e9,#2563eb)}.stat.s2{background:linear-gradient(135deg,#10b981,#0d9488)}.stat.s3{background:linear-gradient(135deg,#f59e0b,#ea580c)}.stat.s4{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}.stat.s5{background:linear-gradient(135deg,#ec4899,#be185d)}
+.tip{background:linear-gradient(90deg,#0ea5e9,#6366f1 55%,#a855f7);box-shadow:0 5px 0 rgba(0,0,0,.25);color:#fff}.tip .ic{width:26px;height:26px}.tip b{color:#fff4b0}
+.cards h2{display:flex;align-items:center;gap:8px;color:#fff}.cards .panel{color:#fff}.cards ul{color:#f1f6ff}
+.panel.c1{background:linear-gradient(150deg,#0369a1,#0891b2 60%,#0d9488)}.panel.c2{background:linear-gradient(150deg,#c2410c,#e11d48 70%,#9d174d)}.panel.c3{background:linear-gradient(150deg,#6d28d9,#a21caf 65%,#be185d)}
+#clock{text-shadow:0 0 22px rgba(255,255,255,.35)}
+button.inst{background:linear-gradient(180deg,#34e39a,#0f9d6b);border-color:#9ff5cf;color:#032b1c;font-weight:800;box-shadow:0 4px 0 #086245,0 8px 16px rgba(0,0,0,.35);animation:glow 2.6s ease-in-out infinite}
+button.inst:active:not(:disabled){box-shadow:0 1px 0 #086245}
+@keyframes glow{50%{filter:brightness(1.15) drop-shadow(0 0 8px rgba(52,227,154,.7))}}
+@media(prefers-reduced-motion:reduce){button.inst{animation:none}}
+.instbox{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:12px 16px;border-radius:16px;color:#fff;background:linear-gradient(90deg,#0f9d6b,#0ea5e9);box-shadow:0 5px 0 rgba(0,0,0,.25);font-size:14px}
+.instbox[hidden]{display:none}.instbox p{margin:4px 0 0}
+
 </style>
 </head>
 <body>
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:20px}
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-#logo{width:140px;height:140px;flex:none;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
-@media(max-width:560px){#logo{width:88px;height:88px}}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#logo{width:64px;height:64px;flex:none;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+@media(max-width:560px){#logo{width:52px;height:52px}}
 .stage .plogo{position:absolute;top:10px;left:10px;width:92px;height:92px;object-fit:contain;animation:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 @media(max-width:480px){.stage .plogo{width:68px;height:68px}}
-h1{margin:0;font-size:24px;line-height:1.2}h1 span{color:var(--gold)}
-.sub{color:var(--mut);font-size:14px}
+h1{margin:0;font-size:20px;line-height:1.2}h1 span{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px}
 .hbtn{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
 @media(max-width:880px){.grid{grid-template-columns:1fr}}
@@ -53,13 +99,15 @@ h2{margin:0 0 12px;font-size:15px;color:var(--gold)}
   <img id="logo" src="logo.png" alt="Logo Salam FMC: Say No to Losses, Say No to Spill">
   <div><h1>FMC <span>ErgoTime</span></h1><div class="sub">Salam FMC · Integrity is a must, optimization is the spirit</div></div>
   <div class="hbtn">
-    <button id="installBtn" hidden>Pasang aplikasi</button>
+    <button id="installBtn" class="inst"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Instal di desktop</button>
     <button id="soundBtn">Suara: aktif</button>
     <button id="fsBtn">Layar penuh</button>
   </div>
 </header>
 
+<div id="instBox" class="instbox" role="dialog" aria-label="Cara instal" hidden><div><b>Instal FMC ErgoTime sebagai aplikasi desktop</b><p id="instTxt"></p></div><button id="instClose">Tutup</button></div>
 <main class="grid">
+<div class="col">
 <style>
 .tabs{display:flex;gap:4px;background:#081a3a;border-radius:999px;padding:4px;width:max-content;margin:0 auto 10px}.tabs button{padding:7px 16px;font-size:13px}
 .tabs button{border:0;background:transparent;color:var(--mut)}
@@ -83,12 +131,12 @@ input[type=number]{width:78px}
 #pipNote{flex-basis:100%;text-align:center;color:var(--gold)}#pipNote:empty{display:none}
 #laps{margin:12px 0 0;padding:0;list-style:none;max-height:108px;overflow:auto;text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}
 </style>
-<section class="panel">
+<section class="panel timer">
   <div class="tabs" role="group" aria-label="Mode">
     <button id="mTimer" aria-pressed="false">Timer</button><button id="mSw" aria-pressed="true">Stopwatch</button>
   </div>
   <div class="dial">
-    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="#17325f" stroke-width="12"/><circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="#ffd21f" stroke-width="12" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd21f"/><stop offset="1" stop-color="#ff5ea8"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="#17325f" stroke-width="12"/><circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="565.5"/></svg>
     <div class="mid"><div id="clock" role="timer">00:00:00</div><div id="status">Siap memulai sesi kerja</div></div>
   </div>
   <div id="durRow" hidden>
@@ -98,21 +146,22 @@ input[type=number]{width:78px}
     <input id="tS" type="number" min="0" max="59" value="0" aria-label="Detik"> d
   </div>
   <div class="ctl">
-    <button class="gold" id="startBtn">Mulai</button>
-    <button id="lapBtn" disabled>Catat lap</button>
-    <button id="resetBtn">Reset</button>
+    <button class="gold" id="startBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Mulai</button>
+    <button id="lapBtn" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Catat lap</button>
+    <button id="resetBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 112.5 5.8M4 12V6M4 12h6"/></svg>Reset</button>
   </div>
   <div class="cycle" id="cycleRow">
     <label><input type="checkbox" id="loop"> Ulangi sesi otomatis setelah jeda ditutup</label>
     <label>Jeda akhir sesi <input id="sb" type="number" min="1" aria-label="Lama jeda akhir sesi"> <select id="sbu" aria-label="Satuan jeda"><option value="1">detik</option><option value="60">menit</option></select></label>
   </div>
   <div class="cycle">
-    <button id="pipBtn">Munculkan timer mengambang</button>
+    <button id="pipBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg>Munculkan timer mengambang</button>
     <label><input type="checkbox" id="autoPip"> Otomatis saat Mulai</label>
     <div id="pipNote" role="status"></div>
   </div>
   <ol id="laps"></ol>
 </section>
+</div>
 
 <style>
 .rem{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -136,15 +185,34 @@ input[type=number]{width:78px}
 </style>
 <div class="col">
 <section class="panel ergo">
-  <button class="fold" id="ergoFold" aria-expanded="true" aria-controls="ergoBody"><span>Pengingat ergonomi</span><span class="sum" id="ergoSum"></span><span class="chev" aria-hidden="true">▾</span></button>
+  <div id="ergoGuide" class="guide" hidden><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><b>Atur pengingat ergonomimu dulu:</b> 1 pilih profil, 2 sesuaikan, 3 klik Mulai.</span><span class="gb"><button class="gold" id="guideGo">Atur sekarang</button><button id="guideLater">Nanti</button></span></div>
+  <button class="fold" id="ergoFold" aria-expanded="true" aria-controls="ergoBody"><span class="ft"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Pengingat ergonomi</span><span class="sum" id="ergoSum"></span><span class="chev" aria-hidden="true">▾</span></button>
   <div id="ergoBody">
-  <div class="presets"><button id="pRec">Pakai rekomendasi</button><button id="pDemo">Mode demo (detik)</button></div>
+  <div class="presets"><button id="pSantai">Santai</button><button id="pRec">Standar</button><button id="pKetat">Ketat</button><button id="pDemo">Mode demo (detik)</button></div>
   <div id="rems"></div>
+  <button id="addRem">＋ Tambah pengingat</button>
+  <div id="ed" class="ed" hidden>
+    <b id="edT"></b>
+    <div class="row"><label>Nama <input id="edName" maxlength="30" style="width:150px"></label><label>Ikon <select id="edArt"><option value="water">Tetes air</option><option value="eye">Mata</option><option value="stand">Kursi</option><option value="move">Senam</option><option value="heart">Hati / napas</option><option value="apple">Apel / camilan</option><option value="hand">Tangan</option></select></label><label>Warna <select id="edCol"><option value="#0ea5e9">Biru</option><option value="#7c5cff">Ungu</option><option value="#f97316">Oranye</option><option value="#16a34a">Hijau</option><option value="#e11d74">Merah muda</option><option value="#ca8a04">Kuning</option><option value="#0d9488">Tosca</option></select></label></div>
+    <label class="row">Pesan lucu <input id="edMsg" maxlength="90" style="flex:1;min-width:160px" placeholder="contoh: Tarik napas dalam, hembuskan pelan"></label>
+    <div class="row"><button class="gold" id="edSave">Simpan</button><button id="edCancel">Batal</button></div>
+  </div>
+  </div>
+</section>
+<section class="panel sched">
+  <div class="pray">
+    <label class="ph"><input type="checkbox" id="schOn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h11v5a5 5 0 01-5 5H10a5 5 0 01-5-5zM16 10h2a2 2 0 010 4h-2M8 3v2M12 3v2"/></svg><b>Pengingat waktu istirahat selanjutnya &ndash; Stop bekerja</b> <span class="sub">(opsional)</span></label>
+    <div id="schBox" hidden>
+      <div id="schRows"></div>
+      <div class="row"><label><input type="checkbox" id="schWd"> Hanya hari kerja (Senin–Jumat)</label></div>
+      <div class="row"><label><input type="checkbox" id="schHalt"> Hentikan timer otomatis saat Stop Bekerja</label></div>
+      <small>Saat waktunya tiba, pop-up mengingatkan kamu untuk menyimpan pekerjaan, menutup komputer, dan beristirahat. Memakai jam perangkat.</small>
+    </div>
   </div>
 </section>
 <section class="panel sholat">
   <div class="pray">
-    <label class="ph"><input type="checkbox" id="prOn"><b>Pengingat waktu sholat</b><span class="sub">(opsional)</span></label>
+    <label class="ph"><input type="checkbox" id="prOn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z"/></svg><b>Pengingat waktu sholat</b><span class="sub">(opsional)</span></label>
     <div id="prBox" hidden>
       <div class="row">Kota <select id="prCity" aria-label="Kota"></select>
         <span id="prCustom" class="row" style="margin:0" hidden>lintang <input id="prLat" type="number" step="0.0001" style="width:92px" aria-label="Lintang"> bujur <input id="prLon" type="number" step="0.0001" style="width:96px" aria-label="Bujur"> zona <select id="prTz" aria-label="Zona waktu"><option value="7">WIB</option><option value="8">WITA</option><option value="9">WIT</option></select></span></div>
@@ -170,18 +238,12 @@ input[type=number]{width:78px}
 .cards ul{margin:0;padding-left:18px;color:#d7e4ff}
 footer{color:var(--mut);font-size:13px;text-align:center;margin:20px 0 6px}
 </style>
-<div class="stats">
-  <div class="stat"><strong id="sWater">0</strong>Kali minum hari ini</div>
-  <div class="stat"><strong id="sBreak">0</strong>Jeda selesai</div>
-  <div class="stat"><strong id="sSkip">0</strong>Jeda dilewati</div>
-  <div class="stat"><strong id="sFocus">0 m</strong>Waktu sesi hari ini</div>
-  <div class="stat"><strong id="sSes">0</strong>Sesi timer selesai</div>
-</div>
-<div class="tip" aria-live="polite"><b>Pesan HSSE</b><span id="tip"></span></div>
+<div class="stats"><div class="stat s1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/></svg><div><strong id="sWater">0</strong>Kali minum hari ini</div></div><div class="stat s2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><div><strong id="sBreak">0</strong>Jeda selesai</div></div><div class="stat s3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg><div><strong id="sSkip">0</strong>Jeda dilewati</div></div><div class="stat s4"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><strong id="sFocus">0 m</strong>Waktu sesi hari ini</div></div><div class="stat s5"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 01-4 4H4"/></svg><div><strong id="sSes">0</strong>Sesi timer selesai</div></div></div>
+<div class="tip" aria-live="polite"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><b>Pesan HSSE</b><span id="tip"></span></div>
 <div class="cards">
-  <div class="panel"><h2>Postur di meja</h2><ul><li>Bagian atas layar sejajar mata, jarak sekitar satu lengan.</li><li>Punggung tersangga, bahu rileks.</li><li>Siku sekitar 90°, pergelangan lurus.</li><li>Telapak kaki menapak rata.</li></ul></div>
-  <div class="panel"><h2>Keselamatan kantor</h2><ul><li>Rapikan kabel agar tidak membuat tersandung.</li><li>Jauhkan minuman dari stop kontak dan perangkat.</li><li>Kenali jalur evakuasi, APAR, dan titik kumpul.</li><li>Laporkan unsafe act dan unsafe condition.</li></ul></div>
-  <div class="panel"><h2>Kapan harus lapor</h2><ul><li>Nyeri, kesemutan, atau kebas yang menetap.</li><li>Sakit kepala atau mata lelah berulang.</li><li>Pusing saat berdiri.</li><li>Hubungi klinik atau tim kesehatan perusahaan.</li></ul></div>
+  <div class="panel c1"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5 1 5-1M9 21l3-7 3 7"/></svg>Postur di meja</h2><ul><li>Bagian atas layar sejajar mata, jarak sekitar satu lengan.</li><li>Punggung tersangga, bahu rileks.</li><li>Siku sekitar 90°, pergelangan lurus.</li><li>Telapak kaki menapak rata.</li></ul></div>
+  <div class="panel c2"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Keselamatan kantor</h2><ul><li>Rapikan kabel agar tidak membuat tersandung.</li><li>Jauhkan minuman dari stop kontak dan perangkat.</li><li>Kenali jalur evakuasi, APAR, dan titik kumpul.</li><li>Laporkan unsafe act dan unsafe condition.</li></ul></div>
+  <div class="panel c3"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Kapan harus lapor</h2><ul><li>Nyeri, kesemutan, atau kebas yang menetap.</li><li>Sakit kepala atau mata lelah berulang.</li><li>Pusing saat berdiri.</li><li>Hubungi klinik atau tim kesehatan perusahaan.</li></ul></div>
 </div>
 <footer>Biarkan tab ini tetap terbuka selama bekerja. Gerakan dilakukan semampunya dan berhenti jika terasa nyeri.</footer>
 </div>
@@ -232,7 +294,12 @@ const ART={
  move:svg(`<path d="M62 92L30 48M138 92l32-44M80 160l-24 30M120 160l34 14" ${L}/><circle cx="100" cy="108" r="60" fill="#4ade80" stroke="#0b1f3a" stroke-width="5"/><path d="M56 78q44-22 88 0" stroke="#e5383f" stroke-width="11" fill="none"/>${face(100,24)}<path d="M18 30l-8-12M182 30l8-12M100 30V14" ${L}/>`),
  eye:svg(`<path d="M76 158l-10 32M124 158l10 32" ${L}/><circle cx="66" cy="100" r="54" fill="#fff" stroke="#0b1f3a" stroke-width="5"/><circle cx="134" cy="100" r="54" fill="#fff" stroke="#0b1f3a" stroke-width="5"/><circle cx="76" cy="94" r="23" fill="#7c5cff"/><circle cx="144" cy="94" r="23" fill="#7c5cff"/><circle cx="78" cy="94" r="11" fill="#0b1f3a"/><circle cx="146" cy="94" r="11" fill="#0b1f3a"/><circle cx="85" cy="84" r="6" fill="#fff"/><circle cx="153" cy="84" r="6" fill="#fff"/><path d="M28 34l44 12M172 34l-44 12" ${L}/><path d="M82 172q18 14 36 0" ${L}/>`),
  done:svg(`<path d="M46 132L16 96M154 132l30-36M82 176l-6 18M118 176l6 18" ${L}/><circle cx="100" cy="122" r="58" fill="#ffe0bd" stroke="#0b1f3a" stroke-width="5"/><path d="M40 92a60 62 0 01120 0z" fill="#ffd21f" stroke="#0b1f3a" stroke-width="5"/><path d="M30 92h140M100 32v36" ${L}/>${face(116,26)}`),
- sholat:svg(`<path d="M30 150V70h22v80M148 150V70h22v80" fill="#fff" ${L.replace('fill="none"','')}/><path d="M26 70l15-26 15 26M144 70l15-26 15 26" fill="#fbbf24" stroke="#0b1f3a" stroke-width="5"/><path d="M52 150v-34a48 48 0 0196 0v34z" fill="#34d399" stroke="#0b1f3a" stroke-width="5"/><path d="M105 14a16 16 0 100 28a13 13 0 010-28z" fill="#fbbf24" stroke="#0b1f3a" stroke-width="4"/>${face(112,16)}<path d="M20 160h160" ${L}/>`)
+ sholat:svg(`<path d="M30 150V70h22v80M148 150V70h22v80" fill="#fff" ${L.replace('fill="none"','')}/><path d="M26 70l15-26 15 26M144 70l15-26 15 26" fill="#fbbf24" stroke="#0b1f3a" stroke-width="5"/><path d="M52 150v-34a48 48 0 0196 0v34z" fill="#34d399" stroke="#0b1f3a" stroke-width="5"/><path d="M105 14a16 16 0 100 28a13 13 0 010-28z" fill="#fbbf24" stroke="#0b1f3a" stroke-width="4"/>${face(112,16)}<path d="M20 160h160" ${L}/>`),
+ heart:svg(`<path d="M100 172C30 122 22 72 55 52c22-13 38 2 45 16c7-14 23-29 45-16c33 20 25 70-45 120z" fill="#fb7185" stroke="#0b1f3a" stroke-width="5"/>${face(90,18)}<path d="M80 178l-6 14M120 178l6 14" ${L}/>`),
+ apple:svg(`<path d="M100 58c-12-26 10-40 22-40-2 18-8 30-22 40z" fill="#22c55e" stroke="#0b1f3a" stroke-width="5"/><path d="M100 62c-20-14-62-8-62 44 0 40 28 72 62 60 34 12 62-20 62-60 0-52-42-58-62-44z" fill="#ef4444" stroke="#0b1f3a" stroke-width="5"/>${face(108,20)}`),
+ hand:svg(`<path d="M62 150V88a9 9 0 0118 0V58a9 9 0 0118 0v-6a9 9 0 0118 0v8a9 9 0 0118 0v70c0 26-18 42-44 42s-46-16-46-42z" fill="#fcd34d" stroke="#0b1f3a" stroke-width="5"/>${face(122,18)}`),
+ rehat:svg(`<path d="M38 92h104v48a42 42 0 01-42 42H80a42 42 0 01-42-42z" fill="#fff" stroke="#0b1f3a" stroke-width="5"/><path d="M142 104h12a20 20 0 010 40h-12" ${L}/><path d="M72 72c-8-14 8-18 0-32M104 72c-8-14 8-18 0-32" ${L}/><circle cx="76" cy="132" r="8" fill="#0b1f3a"/><circle cx="106" cy="132" r="8" fill="#0b1f3a"/><path d="M78 150q14 14 28 0" ${L}/>`),
+ stop:svg(`<path d="M28 100L100 36l72 64v76H28z" fill="#fb923c" stroke="#0b1f3a" stroke-width="5"/><rect x="84" y="128" width="32" height="48" rx="4" fill="#fff" stroke="#0b1f3a" stroke-width="4"/>${face(88,14)}<path d="M60 176h80" ${L}/>`)
 };
 const DEF=[
  {id:'water',name:'Minum air',c:'#0ea5e9',iv:30,u:60,br:30,title:'Waktunya minum!',
@@ -254,11 +321,16 @@ const KEY='fmc-ergo-v1';
 const today=()=>new Date().toLocaleDateString('en-CA');
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let stats=saved.stats&&saved.stats.day===today()?saved.stats:{day:today(),water:0,brk:0,skip:0,focus:0};
-const R=DEF.map(d=>{const s=(saved.rems||{})[d.id]||{};return{...d,iv:s.iv||d.iv,u:s.u||d.u,br:s.br||d.br,on:s.on!==false,acc:0,need:0}});
+const I_={play:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',pause:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/></svg>'};let lastSb='';
+const mk=d=>({...d,acc:0,need:0,on:d.on!==false});
+const R=(saved.list&&saved.list.length)?saved.list.map(x=>mk({art:x.id,...x})):DEF.map(d=>{const s=(saved.rems||{})[d.id]||{};return mk({...d,iv:s.iv||d.iv,u:s.u||d.u,br:s.br||d.br,on:s.on!==false})});
 let sound=saved.sound!==false,mode=saved.mode||'timer',dur=saved.dur||[0,25,0];
 let loop=saved.loop!==false,autoPip=saved.autoPip!==false,sb=saved.sb||5,sbu=saved.sbu||60,cycle=1,pip=null,vid=null,cv=null;
-let pr=Object.assign({on:false,city:'Balikpapan',lat:-1.2379,lon:116.8529,tz:8,lead:10,ps:[1,1,1,1,1]},saved.pr||{}),pf=saved.pf||{},lastNext='',ergoOpen=saved.ergoOpen!==false,pipMini=false,deferred=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,sound,mode,dur,loop,autoPip,sb,sbu,pr,pf,ergoOpen,rems:Object.fromEntries(R.map(r=>[r.id,{iv:r.iv,u:r.u,br:r.br,on:r.on}]))}))}catch(e){}}
+let pr=Object.assign({on:false,city:'Balikpapan',lat:-1.2379,lon:116.8529,tz:8,lead:10,ps:[1,1,1,1,1]},saved.pr||{}),pf=saved.pf||{},lastNext='',ergoOpen=saved.ergoOpen===true,pipMini=false,deferred=null;
+let ergoSet=!!saved.ergoSet,sch=Object.assign({on:false,wd:true,halt:true},saved.sch||{});
+sch.items=((saved.sch&&saved.sch.items)||null)||[{id:'rehat',name:'Jeda Istirahat / Coffee Time',time:'12:00',lead:5,on:false},{id:'stop',name:'Stop bekerja',time:'16:30',lead:10,on:false}];
+sch.items.forEach(it=>{if(it.id==='rehat')it.name='Jeda Istirahat / Coffee Time'});
+function save(){try{localStorage.setItem(KEY,JSON.stringify({stats,sound,mode,dur,loop,autoPip,sb,sbu,pr,pf,ergoOpen,ergoSet,sch,list:R.map(r=>({id:r.id,name:r.name,c:r.c,iv:r.iv,u:r.u,br:r.br,on:r.on,title:r.title,say:r.say,steps:r.steps,h:r.h,art:r.art,custom:r.custom}))}))}catch(e){}}
 
 let ac;
 function chime(n){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.16;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)})}catch(e){}}
@@ -273,7 +345,7 @@ function paint(){
  $('clock').textContent=hms(mode==='timer'?Math.ceil(rem):Math.floor(elapsed));
  $('ring').style.strokeDashoffset=565.5*(1-(mode==='timer'?elapsed/total():(elapsed%60)/60));
  $('status').textContent=active?'Jeda ergonomi':running?(mode==='timer'?'Sisa waktu · sesi ke-'+cycle:'Sesi kerja berjalan'):finished?'Sesi selesai':elapsed?'Dijeda':'Siap memulai sesi kerja';
- $('startBtn').textContent=running?'Jeda':elapsed&&!finished?'Lanjutkan':'Mulai';
+ {const t=running?'Jeda':elapsed&&!finished?'Lanjutkan':'Mulai';if(t!==lastSb){lastSb=t;$('startBtn').innerHTML=I_[running?'pause':'play']+t}}
  $('lapBtn').disabled=!(running&&mode==='sw');
  R.forEach(r=>$('nx-'+r.id).textContent=r.on?ms(Math.ceil(Math.max(0,(r.need||r.iv*r.u)-r.acc))):'mati');
  $('sWater').textContent=stats.water;$('sBreak').textContent=stats.brk;$('sSkip').textContent=stats.skip;$('sFocus').textContent=(stats.focus/60|0)+' m';$('sSes').textContent=stats.ses||0;prayPaint();$('ergoSum').textContent=R.filter(r=>r.on).length+' aktif';
@@ -332,16 +404,46 @@ function prayerInit(){
  $('prTest').onclick=()=>{const e=prEvents(Date.now()).find(e=>e.at>Date.now());if(e)openPop(prReminder(e))};
  prShow();
 }
+function ergoApply(){$('ergoBody').hidden=!ergoOpen;$('ergoFold').setAttribute('aria-expanded',ergoOpen)}
 function ergoInit(){
- const b=$('ergoFold'),set=()=>{$('ergoBody').hidden=!ergoOpen;b.setAttribute('aria-expanded',ergoOpen)};
- b.onclick=()=>{ergoOpen=!ergoOpen;set();save()};set();
+ $('ergoFold').onclick=()=>{ergoOpen=!ergoOpen;ergoApply();save()};
+ $('guideGo').onclick=()=>{ergoOpen=true;ergoApply();save();const b=$('ergoBody');b.scrollIntoView({behavior:'smooth',block:'center'});b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),2500)};
+ $('guideLater').onclick=touched;
+ ergoApply();$('ergoGuide').hidden=ergoSet;
 }
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
-window.addEventListener('appinstalled',()=>{$('installBtn').hidden=true;deferred=null});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone())$('installBtn').hidden=true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+window.addEventListener('appinstalled',()=>{$('installBtn').hidden=true;deferred=null;$('instBox').hidden=true});
+const ymdL=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const schAt=(it,now)=>{const[h,m]=it.time.split(':').map(Number),d=new Date(now);d.setHours(h||0,m||0,0,0);return d.getTime()};
+function schReminder(it,at,test){const stop=it.id==='stop';return{id:it.id,prayer:true,stopWork:stop&&!test,c:stop?'#ea580c':'#d97706',at,br:0,
+ title:(at>Date.now()?'Sebentar lagi ':'Waktunya ')+it.name.toLowerCase()+' · '+it.time,
+ say:[stop?'Kerja hari ini cukup. Simpan pekerjaan, tutup komputer, dan istirahatlah.':'Saatnya rehat. Siap-siap tutup komputer, lepaskan mata dari layar dan isi tenaga.'],
+ steps:stop?['Simpan pekerjaan dan tutup aplikasi','Matikan atau kunci komputer','Rapikan meja, lalu istirahat atau pulang dengan selamat']:['Simpan pekerjaanmu','Jauhi layar, makan atau minum','Jalan sebentar'],
+ h:stop?'Istirahat cukup menjaga kesehatan dan keselamatan perjalanan pulang.':'Jeda makan dan istirahat membantu fokus sore hari.'}}
+function tickSched(now){
+ if(active||!sch.on)return;const day=new Date(now).getDay();if(sch.wd&&(day===0||day===6))return;
+ for(const it of sch.items){const at=schAt(it,now),key=ymdL(now)+'S'+it.id;
+  if(!pf[key]&&now>=at-it.lead*6e4&&now<at+12e4){pf[key]=1;save();openPop(schReminder(it,at));return}}
+}
+function schRender(){
+ $('schRows').innerHTML=sch.items.map((it,i)=>`<div class="srow"><b>${it.name}</b><span class="row">pukul <input type="time" data-i="${i}" data-k="time" value="${it.time}" aria-label="Jam ${it.name}"> ingatkan <input type="number" min="0" max="120" data-i="${i}" data-k="lead" value="${it.lead}" aria-label="Menit sebelumnya"> menit sebelumnya <button class="mini" data-i="${i}" data-k="try">Coba</button></span></div>`).join('');
+}
+function schInit(){
+ schRender();$('schOn').checked=sch.on;$('schBox').hidden=!sch.on;$('schOn').onchange=()=>{sch.on=$('schOn').checked;$('schBox').hidden=!sch.on;save()};$('schWd').checked=sch.wd;$('schHalt').checked=sch.halt;
+ $('schWd').onchange=()=>{sch.wd=$('schWd').checked;save()};$('schHalt').onchange=()=>{sch.halt=$('schHalt').checked;save()};
+ const h=e=>{const t=e.target,i=t.dataset.i;if(i==null)return;const it=sch.items[i],k=t.dataset.k;
+  if(k==='try'){if(e.type==='click')openPop(schReminder(it,Date.now()+it.lead*6e4,true));return}
+  if(e.type!=='change')return;
+  if(k==='time'){if(t.value)it.time=t.value}else if(k==='lead')it.lead=Math.min(120,Math.max(0,parseInt(t.value)||0));
+  save()};
+ $('schRows').onchange=h;$('schRows').onclick=h;
+}
 function tick(){
  const now=Date.now(),d=(now-last)/1000;last=now;
  if(stats.day!==today())stats={day:today(),water:0,brk:0,skip:0,focus:0};
- tickPrayer(now);
+ tickPrayer(now);tickSched(now);
  if(running&&!active){
   const step=mode==='timer'?Math.min(d,total()-elapsed):d;
   elapsed+=step;stats.focus+=step;
@@ -364,7 +466,7 @@ function openPop(r){
  const merged=r?[]:R.filter(x=>x.on&&x.acc>=(x.need||x.iv*x.u)*.9);
  active={rem:r,merged,title:r?r.title:'Sesi '+cycle+' selesai, waktunya jeda!',color:r?r.c:'#0f56c4'};
  const p=document.querySelector('.pop');p.style.setProperty('--c',active.color);
- active.art=ART[r?r.id:'done'];
+ active.art=ART[r?(r.art||r.id):'done'];
  $('pArt').innerHTML='<img class="plogo" src="'+$('logo').src+'" alt="">'+active.art;
  $('pT').textContent=active.title;
  active.say=r?r.say[Math.random()*r.say.length|0]:'Mantap! Bang Helm bangga padamu. Rehat dulu, ya.';
@@ -394,6 +496,7 @@ function closePop(how){
   if(how==='done'){stats.brk++;confetti()}
  }
  active=null;$('ov').hidden=true;document.title='FMC ErgoTime';last=Date.now();
+ if(r&&r.stopWork&&sch.halt&&how==='done')reset();
  if(!r&&finished&&loop&&how==='done'){elapsed=0;finished=false;running=true;cycle++}
  save();paint();$('startBtn').focus();
 }
@@ -406,15 +509,16 @@ const PIPCSS=`*{box-sizing:border-box}body{margin:0;height:100vh;background:#061
 button{cursor:pointer;border:0;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12px;white-space:nowrap;background:#17325f;color:#eef4ff}
 #brk{background:#fff;color:#0b1f3a}#art{flex:none;border-radius:10px;padding:2px 6px;height:44px}#art svg{height:40px}
 #t{font-size:13px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s{display:none}#n{font-size:16px;font-weight:800;white-space:nowrap}
-#mn{padding:7px 11px}.mini #l,.mini img,.mini #go,.mini #rs{display:none}.mini #run{justify-content:center;gap:8px}
+#mn{padding:7px 11px}.tm{display:flex;flex-direction:column;gap:2px}#sh{font-size:11px;font-weight:700;color:#ffd21f;white-space:nowrap}.mini #sh{display:none}.mini #l,.mini img,.mini #go,.mini #rs{display:none}.mini #run{justify-content:center;gap:8px}
 #ok{background:#f5bd00;color:#0b1f3a}#ok:disabled{opacity:.45}#no{background:#e6eefb;color:#0b1f3a}[hidden]{display:none!important}`;
+function nextPray(){if(!pr.on)return'';const now=Date.now(),e=prEvents(now).find(e=>e.at>now);return e?'Sholat '+PN[e.i]+' '+fmtT(e.at)+' · '+hms(Math.ceil((e.at-now)/1000)):''}
 function pipPaint(){
  const clock=$('clock').textContent,label=$('status').textContent,left=active?$('pC').textContent:'';
  if(pip){
   const q=i=>pip.document.getElementById(i);
   if(active&&pipMini){pipMini=false;pipApply()}
   q('run').hidden=!!active;q('brk').hidden=!active;
-  q('c').textContent=clock;q('l').textContent=label;q('go').textContent=running?'Jeda':'Lanjutkan';
+  q('c').textContent=clock;q('l').textContent=label;{const np=nextPray();q('sh').textContent=np;q('sh').hidden=!np}q('go').textContent=running?'Jeda':'Lanjutkan';
   if(active){
    if(q('art').dataset.k!==active.title){q('art').dataset.k=active.title;q('art').innerHTML=active.art;q('art').style.background=active.color}
    q('t').textContent=active.title;q('s').textContent=active.say;q('n').textContent=left;
@@ -427,7 +531,7 @@ function pipPaint(){
   g.fillStyle=active?active.color:'#06132b';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';
   const line=(t,y,size)=>{g.font='800 '+size+'px Segoe UI,Arial,sans-serif';g.fillText(t,W/2,y,W-30)};
   if(active){line(active.title+' · '+left,52,26);line('Tutup lewat halaman FMC ErgoTime',92,18)}
-  else{line(clock+'  ·  '+label,70,28)}
+  else{const np=nextPray();line(clock+'  ·  '+label,np?52:70,28);if(np)line(np,92,18)}
  }
 }
 function pipApply(){
@@ -442,7 +546,7 @@ async function openPip(){
  try{
   const w=await documentPictureInPicture.requestWindow({width:440,height:84});
   w.document.head.innerHTML='<title>FMC ErgoTime</title><style>'+PIPCSS+'</style>';
-  w.document.body.innerHTML='<div id="run"><img alt="Logo FMC" src="'+$('logo').src+'"><div id="c"></div><div id="l"></div><button id="go"></button><button id="rs" title="Hentikan dan reset timer">Reset</button><button id="mn" title="Perkecil">–</button></div><div id="brk" hidden><div id="art"></div><h1 id="t"></h1><p id="s"></p><div id="n"></div><button id="ok"></button><button id="no"></button></div>';
+  w.document.body.innerHTML='<div id="run"><img alt="Logo FMC" src="'+$('logo').src+'"><div class="tm"><div id="c"></div><div id="sh" hidden></div></div><div id="l"></div><button id="go"></button><button id="rs" title="Hentikan dan reset timer">Reset</button><button id="mn" title="Perkecil">–</button></div><div id="brk" hidden><div id="art"></div><h1 id="t"></h1><p id="s"></p><div id="n"></div><button id="ok"></button><button id="no"></button></div>';
   w.document.getElementById('go').onclick=()=>$('startBtn').click();
   w.document.getElementById('rs').onclick=()=>{if(active)closePop('skip');$('resetBtn').click()};
   w.document.getElementById('mn').onclick=()=>{pipMini=!pipMini;pipApply()};
@@ -462,20 +566,36 @@ async function openPip(){
 function confetti(){for(let i=0;i<46;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=['#ffd21f','#e5383f','#2f7df0','#4ade80'][i%4];c.style.animationDelay=Math.random()*.5+'s';document.body.append(c);setTimeout(()=>c.remove(),2700)}}
 
 function build(){
- $('rems').innerHTML=R.map(r=>`<div class="rem"><div class="ico">${ART[r.id]}</div><div><label><input type="checkbox" id="on-${r.id}" ${r.on?'checked':''}><b>${r.name}</b></label>
+ $('rems').innerHTML=R.map(r=>`<div class="rem"><div class="ico">${ART[r.art||r.id]}</div><div><label><input type="checkbox" id="on-${r.id}" ${r.on?'checked':''}><b>${r.name}</b></label>
  <div class="set">tiap<input type="number" min="1" id="iv-${r.id}" value="${r.iv}" aria-label="Interval ${r.name}"><select id="u-${r.id}" aria-label="Satuan"><option value="1">detik</option><option value="60">menit</option></select>jeda<input type="number" min="3" id="br-${r.id}" value="${r.br}" aria-label="Lama jeda ${r.name}">dtk</div></div>
- <div class="right"><div class="nx" id="nx-${r.id}"></div><button id="try-${r.id}">Coba</button></div></div>`).join('');
+ <div class="right"><div class="nx" id="nx-${r.id}"></div><button id="try-${r.id}">Coba</button><div><button class="mini" id="ed-${r.id}" title="Ubah" aria-label="Ubah ${r.name}">Ubah</button><button class="mini" id="del-${r.id}" title="Hapus" aria-label="Hapus ${r.name}">Hapus</button></div></div></div>`).join('');
  R.forEach(r=>{
   $('u-'+r.id).value=r.u;
-  const upd=()=>{r.on=$('on-'+r.id).checked;r.iv=Math.max(1,parseInt($('iv-'+r.id).value)||r.iv);r.u=+$('u-'+r.id).value;r.br=Math.max(3,parseInt($('br-'+r.id).value)||r.br);r.acc=0;r.need=0;$('iv-'+r.id).value=r.iv;$('br-'+r.id).value=r.br;save();paint()};
+  const upd=()=>{r.on=$('on-'+r.id).checked;r.iv=Math.max(1,parseInt($('iv-'+r.id).value)||r.iv);r.u=+$('u-'+r.id).value;r.br=Math.max(3,parseInt($('br-'+r.id).value)||r.br);touched();r.acc=0;r.need=0;$('iv-'+r.id).value=r.iv;$('br-'+r.id).value=r.br;save();paint()};
   ['on-','iv-','u-','br-'].forEach(p=>$(p+r.id).onchange=upd);
   $('try-'+r.id).onclick=()=>openPop(r);
+  $('ed-'+r.id).onclick=()=>edOpen(r);
+  $('del-'+r.id).onclick=()=>{R.splice(R.indexOf(r),1);touched();build();save();paint()};
  });
 }
-function preset(v){R.forEach((r,i)=>{[r.iv,r.u,r.br]=v[i];r.on=true;r.acc=0;r.need=0});build();save();paint()}
+const PRESETS={rec:{water:[30,60,30],eye:[20,60,20],stand:[45,60,60],move:[60,60,120]},santai:{water:[45,60,30],eye:[30,60,20],stand:[60,60,60],move:[90,60,120]},ketat:{water:[20,60,30],eye:[20,60,20],stand:[30,60,60],move:[45,60,120]},demo:{water:[15,1,5],eye:[45,1,5],stand:[70,1,8],move:[100,1,10]}};
+function preset(m){DEF.forEach(d=>{if(!R.find(r=>r.id===d.id))R.push(mk({...d}))});R.forEach(r=>{const v=m[r.id];if(v)[r.iv,r.u,r.br]=v;r.on=true;r.acc=0;r.need=0});touched();build();save();paint()}
+function touched(){if(!ergoSet){ergoSet=true;save()}const g=$('ergoGuide');if(g)g.hidden=true}
+let edId=null;
+function edOpen(r){edId=r?r.id:'';$('edT').textContent=r?'Ubah pengingat':'Pengingat baru';$('edName').value=r?r.name:'';$('edArt').value=r?(r.art||r.id):'heart';$('edCol').value=r?r.c:'#e11d74';$('edMsg').value=r?r.say[0]:'';$('ed').hidden=false;$('edName').focus();$('ed').scrollIntoView({block:'nearest'})}
+function edSave(){
+ const name=$('edName').value.trim();if(!name){$('edName').focus();return}
+ const msg=$('edMsg').value.trim(),art=$('edArt').value,c=$('edCol').value;
+ if(edId){const r=R.find(x=>x.id===edId);if(r){r.name=name;r.c=c;r.art=art;if(msg)r.say=[msg];if(r.custom)r.title=name+'!'}}
+ else R.push(mk({id:'c'+Date.now(),name,c,art,custom:true,iv:30,u:60,br:20,title:name+'!',say:[msg||'Saatnya '+name.toLowerCase()+'. Sebentar saja, ya!'],steps:[msg||'Lakukan: '+name.toLowerCase(),'Kembali bekerja dengan segar'],h:'Pengingat buatanmu sendiri. Atur interval di daftar.'}));
+ $('ed').hidden=true;touched();build();save();paint();
+}
 function session(d,b,u){dur=d;sb=b;sbu=u;['tH','tM','tS'].forEach((id,i)=>$(id).value=dur[i]);$('sb').value=sb;$('sbu').value=sbu;setMode('timer')}
-$('pRec').onclick=()=>{preset(DEF.map(d=>[d.iv,d.u,d.br]));session([0,25,0],5,60)};
-$('pDemo').onclick=()=>{preset([[15,1,5],[45,1,5],[70,1,8],[100,1,10]]);session([0,0,30],10,1)};
+$('pRec').onclick=()=>{preset(PRESETS.rec);session([0,25,0],5,60)};
+$('pSantai').onclick=()=>{preset(PRESETS.santai);session([0,45,0],5,60)};
+$('pKetat').onclick=()=>{preset(PRESETS.ketat);session([0,20,0],5,60)};
+$('addRem').onclick=()=>edOpen(null);$('edSave').onclick=edSave;$('edCancel').onclick=()=>{$('ed').hidden=true};
+$('pDemo').onclick=()=>{preset(PRESETS.demo);session([0,0,30],10,1)};
 
 function reset(){running=false;finished=false;cycle=1;elapsed=0;laps=0;$('laps').textContent='';R.forEach(r=>{r.acc=0;r.need=0});last=Date.now();save();paint()}
 function setMode(m){mode=m;$('mTimer').setAttribute('aria-pressed',m==='timer');$('mSw').setAttribute('aria-pressed',m==='sw');$('durRow').hidden=$('cycleRow').hidden=m!=='timer';reset()}
@@ -502,13 +622,68 @@ const paintSound=()=>$('soundBtn').textContent='Suara: '+(sound?'aktif':'mati');
 $('soundBtn').onclick=()=>{sound=!sound;paintSound();save();chime([880])};
 $('fsBtn').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{$('fsBtn').textContent='Tidak tersedia'})}catch(e){$('fsBtn').textContent='Tidak tersedia'}};
 
-$('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installBtn').hidden=true};
+$('installBtn').onclick=async()=>{
+ if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}
+ const ua=navigator.userAgent,mac=/Mac/.test(ua)&&!/Chrome|Edg/.test(ua),ios=/iPhone|iPad/.test(ua),ff=/Firefox/.test(ua);
+ $('instTxt').innerHTML=ios||mac?'Di Safari: menu <b>Bagikan</b> lalu <b>Tambah ke Layar Utama</b> (iPhone/iPad) atau <b>File &gt; Add to Dock</b> (Mac).':ff?'Firefox desktop belum mendukung instal aplikasi web. Buka halaman ini di <b>Chrome</b> atau <b>Edge</b>.':'Di Chrome atau Edge: klik ikon <b>Instal</b> di ujung kanan kolom alamat, atau menu <b>&#8942; &gt; Kirim, simpan, dan bagikan &gt; Instal halaman sebagai aplikasi</b> (Edge: <b>Aplikasi &gt; Instal situs ini sebagai aplikasi</b>). Tombol ini hanya berfungsi langsung jika halaman dibuka dari alamat https (misalnya GitHub Pages), bukan dari pratinjau.';
+ $('instBox').hidden=false};
+$('instClose').onclick=()=>{$('instBox').hidden=true};
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let ti=0;const tip=()=>$('tip').textContent=TIPS[ti++%TIPS.length];tip();setInterval(tip,9000);
-build();prayerInit();ergoInit();paintSound();setMode(mode);
+build();prayerInit();ergoInit();schInit();paintSound();setMode(mode);
 try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})));w.onmessage=tick;w.onerror=()=>setInterval(tick,250)}catch(e){setInterval(tick,250)}
 setInterval(save,10000);
 })();
 </script>
+<style>
+/* ===== tema lembut & cerah ===== */
+body{background:linear-gradient(135deg,#e0f2fe 0%,#ede9fe 35%,#fce7f3 65%,#dcfce7 100%) fixed;color:var(--ink)}
+meta{}
+h1{color:#1e3a8a}h1 span{color:#ea580c}
+main button,header button,.instbox button,.guide button:not(.gold){background:linear-gradient(180deg,#fff,#e0e7ff);border:1px solid #c7d2fe;color:#1e3a8a;box-shadow:0 4px 0 #a5b4fc,0 8px 12px rgba(99,102,241,.18)}
+main button:active:not(:disabled),header button:active,.instbox button:active{box-shadow:0 1px 0 #a5b4fc}
+main .gold,.guide .gold{background:linear-gradient(180deg,#fff0a3,#fbbf24);border-color:#fde68a;color:#5b3400;box-shadow:0 4px 0 #d99a06,0 8px 12px rgba(217,154,6,.25)}
+main .gold:active:not(:disabled){box-shadow:0 1px 0 #d99a06}
+main .tabs button,main .fold{background:none;border:0;box-shadow:none;color:var(--mut)}
+main .tabs button[aria-pressed=true]{background:linear-gradient(180deg,#93c5fd,#60a5fa);color:#fff;box-shadow:0 3px 0 #3b82f6}
+main .fold{color:#1d4ed8}main .fold .sum{color:var(--mut)}
+button.inst{background:linear-gradient(180deg,#bbf7d0,#4ade80)!important;border-color:#86efac!important;color:#064e3b!important;box-shadow:0 4px 0 #22a05a,0 8px 14px rgba(34,160,90,.25)!important}
+.panel{color:var(--ink);box-shadow:0 10px 26px rgba(99,102,241,.14)}
+h2{color:#1d4ed8}
+.panel.timer{background:radial-gradient(360px 240px at 90% 0%,rgba(251,207,232,.9),transparent 70%),linear-gradient(160deg,#dbeafe,#e9d5ff 60%,#fbcfe8);border-color:#c4b5fd}
+.panel.ergo{background:radial-gradient(420px 220px at 100% 0%,rgba(224,231,255,.9),transparent 70%),linear-gradient(160deg,#cffafe,#dbeafe 55%,#e0e7ff);border-color:#a5d8f3}
+.panel.sched{background:radial-gradient(360px 220px at 100% 0%,rgba(254,249,195,.9),transparent 70%),linear-gradient(160deg,#fef3c7,#fed7aa 55%,#fecdd3);border-color:#fdba74}
+.panel.sholat{background:radial-gradient(420px 220px at 0% 0%,rgba(209,250,229,.9),transparent 70%),linear-gradient(160deg,#d1fae5,#ccfbf1 50%,#e0f2fe);border-color:#86e0c4}
+.panel.sched h2,.panel.sched .sub,.sched .row,.sched small,.sched .srow b{color:#7c2d12}
+.sched .row,.sched small{color:#92400e}
+.sched .srow{border-top-color:rgba(124,45,18,.18)}
+.sched .srow{padding:8px 0}
+.sched input[type=checkbox],.ph input[type=checkbox]{accent-color:#ea580c}
+.ph b{color:#134e4a}.sched .ph b{color:#7c2d12}
+main input,main select{background:#fff;color:var(--ink);border:1px solid #c7d2fe}
+.sched input[type=time],.sched input[type=number]{background:#fff;border-color:#fdba74;color:#7c2d12}
+.fold .ft{color:#1d4ed8}
+#clock{color:#1e1b4b;text-shadow:none}
+.dial svg circle:not(#ring){stroke:rgba(255,255,255,.75)}
+.sched .pray{margin:0;border:0;padding:0}
+.cards .panel{color:#334155}
+.rem{border-top-color:rgba(30,58,138,.14)}.set,.right .nx{color:var(--mut)}.right .nx{color:#c2410c}
+.guide{background:linear-gradient(90deg,#fde68a,#fdba74 55%,#fbcfe8);color:#7c2d12;box-shadow:0 4px 0 rgba(217,119,6,.25)}
+.ed{background:rgba(255,255,255,.65);border-color:#c7d2fe}.ed .row{color:var(--mut)}
+.instbox{background:linear-gradient(90deg,#bbf7d0,#bae6fd);color:#134e4a;box-shadow:0 4px 0 rgba(20,184,166,.25)}
+.stat{color:#1e293b;box-shadow:0 4px 0 rgba(0,0,0,.08),0 10px 18px rgba(99,102,241,.14)}
+.stat strong{color:#1e293b}.stat .ic{background:rgba(255,255,255,.75)}
+.stat.s1{background:linear-gradient(135deg,#bae6fd,#c7d2fe)}.stat.s1 .ic{color:#0369a1}
+.stat.s2{background:linear-gradient(135deg,#bbf7d0,#a7f3d0)}.stat.s2 .ic{color:#047857}
+.stat.s3{background:linear-gradient(135deg,#fde68a,#fed7aa)}.stat.s3 .ic{color:#b45309}
+.stat.s4{background:linear-gradient(135deg,#ddd6fe,#fbcfe8)}.stat.s4 .ic{color:#6d28d9}
+.stat.s5{background:linear-gradient(135deg,#fbcfe8,#fecdd3)}.stat.s5 .ic{color:#be185d}
+.tip{background:linear-gradient(90deg,#bae6fd,#ddd6fe 60%,#fbcfe8);color:#1e293b;box-shadow:0 4px 0 rgba(99,102,241,.15)}.tip b{color:#1d4ed8}
+.cards h2{color:#1e293b}.cards .panel,.cards ul{color:#334155}
+.panel.c1{background:linear-gradient(150deg,#bae6fd,#a7f3d0)}.panel.c2{background:linear-gradient(150deg,#fed7aa,#fecdd3)}.panel.c3{background:linear-gradient(150deg,#ddd6fe,#fbcfe8)}
+#prTab td{border-top-color:rgba(15,118,110,.2)}
+footer{color:var(--mut)}
+.sub{color:var(--mut)}
+</style>
 </body>
 </html>
