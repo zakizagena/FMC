@@ -515,47 +515,54 @@ function closePop(how){
 
 /* floating timer: Document Picture-in-Picture, else video Picture-in-Picture */
 
-function nextWork(){if(!sch.on)return'';const now=Date.now(),d=new Date(now).getDay();if(sch.wd&&(d===0||d===6))return'';
+const shortCd=ms=>{const t=Math.ceil(ms/1000),h=t/3600|0,m=(t/60|0)%60;return h?h+'j'+String(m).padStart(2,'0')+'m':m+'m'+String(t%60).padStart(2,'0')+'d'};
+function nextWork(){if(!sch.on)return null;const now=Date.now(),d=new Date(now).getDay();if(sch.wd&&(d===0||d===6))return null;
  const L={rehat:'Coffee Time',stop:'Stop bekerja'},c=sch.items.filter(it=>it.on).map(it=>({it,at:schAt(it,now)})).filter(x=>x.at>now).sort((a,b)=>a.at-b.at)[0];
- return c?L[c.it.id]+' '+c.it.time+' · '+hms(Math.ceil((c.at-now)/1000)):''}
-function nextPray(){if(!pr.on)return'';const now=Date.now(),e=prEvents(now).find(e=>e.at>now);return e?'Sholat '+PN[e.i]+' '+fmtT(e.at)+' · '+hms(Math.ceil((e.at-now)/1000)):''}
+ return c?{lab:L[c.it.id]||c.it.name,val:c.it.time+' \u00B7 '+shortCd(c.at-now),col:'#fdba74'}:null}
+function nextPray(){if(!pr.on)return null;const now=Date.now(),e=prEvents(now).find(e=>e.at>now);return e?{lab:'Sholat '+PN[e.i],val:fmtT(e.at)+' \u00B7 '+shortCd(e.at-now),col:'#86efac'}:null}
 function pipAva(){if(!pipAva.i||pipAva.s!==prof.photo){pipAva.s=prof.photo;pipAva.i=new Image();pipAva.i.onload=()=>pipPaint();pipAva.i.src=prof.photo}return pipAva.i}
 let pipImg=null,pipArt={k:'',img:null};
 function pipLogo(){if(!pipImg){pipImg=new Image();pipImg.onload=()=>pipPaint();pipImg.src=$('logo').src}return pipImg}
 function pipActive(){return !!(vid&&document.pictureInPictureElement===vid)}
-function pipApply(){if(!cv)return;const mini=pipMini&&!active;cv.width=mini?640:960;cv.height=mini?190:340;pipPaint(true)}
+function pipApply(){if(!cv)return;const mini=pipMini&&!active;cv.width=mini?560:1200;cv.height=130;pipPaint(true)}
 function pipPaint(force){
  if(!cv||(!force&&!pipActive()))return;
  const clock=$('clock').textContent,label=$('status').textContent,left=active?$('pC').textContent:'';
- if(active&&pipMini){pipMini=false;cv.width=960;cv.height=340}
+ if(active&&pipMini){pipMini=false;cv.width=1200;cv.height=130}
  const mini=pipMini&&!active,g=cv.getContext('2d'),W=cv.width,H=cv.height,F='"Segoe UI",Arial,sans-serif';
- const bg=g.createLinearGradient(0,0,W,H);
+ const bg=g.createLinearGradient(0,0,W,0);
  if(active){bg.addColorStop(0,active.color||'#2563eb');bg.addColorStop(1,'#0b1f47')}else{bg.addColorStop(0,'#1d3f9e');bg.addColorStop(1,'#0a1a3f')}
  g.fillStyle=bg;g.fillRect(0,0,W,H);
- const T=(t,x,y,size,col,w)=>{g.font='800 '+size+'px '+F;g.fillStyle=col;g.textAlign='left';g.textBaseline='alphabetic';g.fillText(t,x,y,w)};
+ const T=(t,x,y,size,col,w,al)=>{g.font='800 '+size+'px '+F;g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,x,y,w)};
  const logo=(x,y,sz)=>{const im=pipLogo();try{if(im.complete&&im.naturalWidth)g.drawImage(im,x,y,sz,sz)}catch(e){}};
- const lines=[nextPray(),nextWork()].filter(Boolean);
+ const wid=(t,size)=>{g.font='800 '+size+'px '+F;return g.measureText(t).width};
  if(active){
   const k=active.title;
   if(pipArt.k!==k){pipArt.k=k;pipArt.img=null;try{let sv=active.art||'';if(!/xmlns=/.test(sv))sv=sv.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const im=new Image();im.onload=()=>{pipArt.img=im;pipPaint()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)}catch(e){}}
-  g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(120,150,100,0,7);g.fill();
-  if(pipArt.img){try{g.drawImage(pipArt.img,30,60,180,180)}catch(e){}}
-  logo(W-130,14,110);
-  if(prof.photo){const im=pipAva();try{if(im.complete&&im.naturalWidth){g.save();g.beginPath();g.arc(W-205,69,44,0,7);g.clip();g.drawImage(im,W-249,25,88,88);g.restore()}}catch(e){}}
-  T(active.title,250,92,54,'#fff',W-520);
-  T(left,250,210,110,'#ffd21f',W-280);
-  T(String(active.say||''),250,262,28,'#e6f0ff',W-280);
-  T('\u25B6 = '+($('pDone').textContent||'Selesai')+'   \u00B7   \u23EE = '+($('pSkip').hidden?'':($('pSkip').textContent||'Lewati')),250,318,22,'#b7c9ee',W-280);
- }else if(mini){
-  logo(16,20,110);
-  T(clock,150,122,92,'#fff',W-170);
-  if(lines[0])T(lines[0],150,168,26,'#ffd21f',W-170);
+  g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(65,65,54,0,7);g.fill();
+  if(pipArt.img){try{g.drawImage(pipArt.img,14,14,102,102)}catch(e){}}
+  let x=140;
+  if(prof.photo){const im=pipAva();try{if(im.complete&&im.naturalWidth){g.save();g.beginPath();g.arc(x+36,65,36,0,7);g.clip();g.drawImage(im,x,29,72,72);g.restore();x+=88}}catch(e){}}
+  const cw=wid(left,92)+20;
+  T(left,W-24,100,92,'#ffd21f',cw,'right');
+  const tw=W-x-cw-60;
+  T(active.title,x,60,42,'#fff',tw);
+  T(String(active.say||''),x,102,26,'#d6e4ff',tw);
  }else{
-  logo(24,30,160);
-  T(clock,214,150,128,'#fff',W-240);
-  T(label,214,196,30,'#b7c9ee',W-240);
-  lines.forEach((l,i)=>T(l,214,244+i*42,32,'#ffd21f',W-240));
-  T('\u25B6 Jeda/Lanjut  \u00B7  \u23EE Stop  \u00B7  \u23ED Perkecil  \u00B7  \u2715 Tutup',24,H-14,20,'#8fa6d4',W-48);
+  logo(14,15,100);
+  const cl=wid(clock,84);
+  T(clock,130,98,84,(running||!elapsed)?'#fff':'#ffd21f',cl+4);
+  let x=130+cl+30;
+  if(!mini){
+   const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+   const chips=[{lab:'Jam',val:hh+':'+mm,col:'#fff'},nextPray(),nextWork()].filter(Boolean);
+   const base=chips.map(c=>Math.max(wid(c.lab,22),wid(c.val,36))+52),tot=base.reduce((a,b)=>a+b,0),f=Math.min(1,(W-x-10)/tot);
+   chips.forEach((c,i)=>{
+    g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x,22,2,86);x+=22;
+    T(c.lab,x,50,22*f,'#a9bde6');T(c.val,x,95,36*f,c.col);
+    x+=base[i]*f-22;
+   });
+  }
  }
  try{navigator.mediaSession&&(navigator.mediaSession.playbackState=(running||active)?'playing':'paused')}catch(e){}
 }
@@ -563,7 +570,7 @@ function pipNote(t){$('pipNote').textContent=t}
 function pipKeys(){
  const ms=navigator.mediaSession;if(!ms)return;const set=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
  const go=()=>{if(active){if(!$('pDone').disabled)closePop('done')}else $('startBtn').click()};
- set('play',go);set('pause',go);
+ set('play',()=>{if(active)go();else if(!running)$('startBtn').click()});set('pause',()=>{if(active)go();else if(running)$('startBtn').click()});
  set('previoustrack',()=>{if(active)closePop('skip');else $('resetBtn').click()});
  set('nexttrack',()=>{if(!active){pipMini=!pipMini;pipApply()}});
  try{ms.metadata=new MediaMetadata({title:'FMC ErgoTime',artist:'Pengingat ergonomi'})}catch(e){}
@@ -572,8 +579,8 @@ async function openPip(){
  if(pipActive())return;
  if(!document.pictureInPictureEnabled||!HTMLVideoElement.prototype.requestPictureInPicture){pipNote('Browser ini belum mendukung jendela mengambang. Gunakan Chrome atau Edge.');return}
  try{
-  if(!cv){cv=document.createElement('canvas');cv.width=960;cv.height=340}
-  pipMini=false;cv.width=960;cv.height=340;pipPaint(true);
+  if(!cv){cv=document.createElement('canvas');cv.width=1200;cv.height=130}
+  pipMini=false;cv.width=1200;cv.height=130;pipPaint(true);
   if(!vid){vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.srcObject=cv.captureStream(10);vid.addEventListener('leavepictureinpicture',()=>pipNote(''))}
   const ready=new Promise(res=>{if(vid.readyState>=1)res();else vid.onloadedmetadata=res});
   vid.play().catch(()=>{});pipPaint(true);
